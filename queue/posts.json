@@ -3,7 +3,8 @@
     "id": "001",
     "date": "2026-12-21",
     "images": [
-      "001.jpg"
+      "001.jpg",
+      "001_2.jpg"
     ],
     "caption": "寄り道。\n\n#東京タワー #東京夜景 #tokyonight",
     "approved": true
@@ -12,7 +13,9 @@
     "id": "002",
     "date": "2026-12-23",
     "images": [
-      "002.jpg"
+      "002.jpg",
+      "002_2.jpg",
+      "002_3.jpg"
     ],
     "caption": "寒かった。\n\n#清水寺 #金閣寺 #冬の京都 #kyoto",
     "approved": true
@@ -21,7 +24,8 @@
     "id": "003",
     "date": "2026-12-25",
     "images": [
-      "003.jpg"
+      "003.jpg",
+      "003_2.jpg"
     ],
     "caption": "NY, golden hour.\n\n#ニューヨーク #newyork #旅の記憶",
     "approved": true
@@ -48,7 +52,9 @@
     "id": "006",
     "date": "2027-01-01",
     "images": [
-      "006.jpg"
+      "006.jpg",
+      "006_2.jpg",
+      "006_3.jpg"
     ],
     "caption": "Happy new year.\n\n#パリ #paris #エッフェル塔 #旅の記憶",
     "approved": true
