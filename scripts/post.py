@@ -1,12 +1,12 @@
 """キューの先頭にある「投稿予定日を過ぎた未投稿」の1件をInstagramに投稿する。
 
 必要な環境変数:
-  IG_ACCESS_TOKEN  Instagram Login で取得した長期アクセストークン
+  IG_ACCESS_TOKEN  統合ログイン（Unified login）で発行したシステムユーザートークン（無期限）
   IG_USER_ID       Instagram のユーザーID（数字）
   IMAGE_BASE_URL   画像を公開URLで配信するベース（例: https://raw.githubusercontent.com/<owner>/<repo>/main/images）
 任意:
   DRY_RUN=1        投稿せず内容だけ表示
-  IG_API_BASE      APIのURL（既定: https://graph.instagram.com。バージョン指定なしでアプリの既定バージョンを使う）
+  IG_API_BASE      APIのURL（既定: https://graph.facebook.com。バージョン指定なしでアプリの既定バージョンを使う）
 
 本人が確認した投稿だけを出すため、キューの各項目は "approved": true のものだけ投稿する。
 """
@@ -19,7 +19,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-API = os.environ.get("IG_API_BASE", "https://graph.instagram.com").rstrip("/")
+API = os.environ.get("IG_API_BASE", "https://graph.facebook.com").rstrip("/")
 ROOT = Path(__file__).resolve().parent.parent
 QUEUE = ROOT / "queue" / "posts.json"
 JST = dt.timezone(dt.timedelta(hours=9))

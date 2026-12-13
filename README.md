@@ -13,14 +13,12 @@
 ### 1. Instagramをプロアカウントにする（完了）
 
 ### 2. 投稿用の鍵（アクセストークン）を取る
-1. https://developers.facebook.com を開き、Facebookアカウントでログイン
-2. 右上「マイアプリ」→「アプリを作成」→ アプリ名（例: `autopost`）
-3. ユースケースで「Instagramでメッセージやコンテンツを管理」を選ぶ → ビジネスは「まだリンクしない」→「アプリを作成」
-4. 左メニュー「アプリの役割」→「役割」→「メンバーを追加」→「Instagramテスター」に自分のユーザー名を入れる
-5. instagram.com（PCのブラウザ）→「設定」→「アプリとウェブサイト」→「テスターへの招待」→「承認」
-6. 左メニュー「ユースケース」→「カスタマイズ」→「Instagramログインによる API設定」→「アカウントを追加」→ 許可
-7. 表示される **アクセストークン** と **InstagramユーザーID（数字）** をメモ帳に一時保存
-   ※ チャットには貼らない
+1. https://developers.facebook.com/apps →「アプリを作成」→ アプリ名 `autopost`、ユースケース「Instagramでメッセージやコンテンツを管理」
+2. ビジネスポートフォリオ「Autopost」（個人用。会社のものは使わない）をアプリに接続（完了）
+3. 「ユースケース」→「カスタマイズ」→「API setup with Unified login」→「新しい設定を作成」
+4. 案内に沿って投稿用のInstagramアカウントを選び、許可する
+5. 表示される **アクセストークン**（システムユーザートークン、無期限）と **InstagramアカウントID（数字）** をメモ帳に一時保存
+   ※ チャットには貼らない。トークンは一度しか表示されないことがある
 
 ### 3. GitHubに置き場（リポジトリ）を作る
 1. https://github.com にログイン（アカウントがなければ「Sign up」で作成）
@@ -30,10 +28,9 @@
 5. 中身はClaudeが入れる（リポジトリのURLをClaudeに伝える）
 
 ### 4. 鍵を金庫（Secrets）に入れる
-リポジトリ →「Settings」→ 左の「Secrets and variables」→「Actions」→「New repository secret」で次の3つを登録
+リポジトリ →「Settings」→ 左の「Secrets and variables」→「Actions」→「New repository secret」で次の2つを登録
 - `IG_ACCESS_TOKEN` … 手順2のアクセストークン
 - `IG_USER_ID` … 手順2のユーザーID
-- `GH_PAT` … 鍵の自動更新用。GitHub右上アイコン →「Settings」→「Developer settings」→「Personal access tokens」→「Fine-grained tokens」→「Generate new token」→ Repository access で このリポジトリだけ選択 → Permissions の「Secrets」を **Read and write** → 作成して表示された文字列
 
 ### 5. テスト（投稿されない）
 リポジトリ →「Actions」→「Instagram auto post」→「Run workflow」→ dry_run に `1` →「Run workflow」
@@ -48,4 +45,4 @@
 - 投稿されると `posted_at` と `media_id` が記録される
 
 ## 鍵の期限
-アクセストークンは60日で切れるため、毎月1日に「Refresh Instagram token」が自動で更新します（`GH_PAT` が必要）。
+統合ログインのシステムユーザートークンは無期限なので、更新作業は不要です。投稿が「トークン無効」で失敗したときだけ、手順2で発行し直して `IG_ACCESS_TOKEN` を上書きします。
