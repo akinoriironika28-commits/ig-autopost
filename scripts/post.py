@@ -5,6 +5,7 @@
   IG_USER_ID       Instagram のユーザーID（数字）
   IMAGE_BASE_URL   画像を公開URLで配信するベース（例: https://raw.githubusercontent.com/<owner>/<repo>/main/images）
 任意:
+  NO_STORY=1       フィード投稿のあとにストーリーズへ1枚目を出さない
   DRY_RUN=1        投稿せず内容だけ表示
   IG_API_BASE      APIのURL（既定: https://graph.facebook.com。バージョン指定なしでアプリの既定バージョンを使う）
 
@@ -25,7 +26,11 @@ QUEUE = ROOT / "queue" / "posts.json"
 JST = dt.timezone(dt.timedelta(hours=9))
 
 
-def call(method, path, **params):
+class ApiError(Exception):
+    pass
+
+
+def call(method, path, *, fatal=True, **params):
     data = urllib.parse.urlencode(params).encode()
     url = f"{API}/{path}"
     if method == "GET":
@@ -36,7 +41,39 @@ def call(method, path, **params):
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
-        sys.exit(f"API error {e.code}: {e.read().decode()}")
+        msg = f"API error {e.code}: {e.read().decode()}"
+        if fatal:
+            sys.exit(msg)
+        raise ApiError(msg)
+
+
+def wait_ready(container_id, token, fatal=True):
+    for _ in range(30):  # 処理完了を待つ
+        st = call("GET", container_id, fields="status_code", access_token=token,
+                  fatal=fatal)["status_code"]
+        if st == "FINISHED":
+            return
+        if st == "ERROR":
+            break
+        time.sleep(5)
+    if fatal:
+        sys.exit("メディア処理でエラー")
+    raise ApiError(f"container {container_id} not ready")
+
+
+def post_story(user_id, image_url, token):
+    """フィード投稿と同じ日に、1枚目の写真をストーリーズにも出す。失敗してもフィード投稿は取り消さない。"""
+    try:
+        c = call("POST", f"{user_id}/media", image_url=image_url, media_type="STORIES",
+                 access_token=token, fatal=False)
+        wait_ready(c["id"], token, fatal=False)
+        res = call("POST", f"{user_id}/media_publish", creation_id=c["id"],
+                   access_token=token, fatal=False)
+        print("ストーリーズ投稿完了:", res["id"])
+        return res["id"]
+    except (ApiError, KeyError, urllib.error.URLError) as e:
+        print("ストーリーズは投稿できませんでした（フィード投稿は完了済み）:", e)
+        return None
 
 
 def main():
@@ -73,19 +110,19 @@ def main():
         c = call("POST", f"{user_id}/media", media_type="CAROUSEL",
                  children=",".join(children), caption=caption, access_token=token)
 
-    for _ in range(30):  # 処理完了を待つ
-        st = call("GET", c["id"], fields="status_code", access_token=token)["status_code"]
-        if st == "FINISHED":
-            break
-        if st == "ERROR":
-            sys.exit("メディア処理でエラー")
-        time.sleep(5)
+    wait_ready(c["id"], token)
 
     res = call("POST", f"{user_id}/media_publish", creation_id=c["id"], access_token=token)
     item["posted_at"] = dt.datetime.now(JST).isoformat(timespec="minutes")
     item["media_id"] = res["id"]
     QUEUE.write_text(json.dumps(posts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("投稿完了:", res["id"])
+
+    if os.environ.get("NO_STORY") != "1":
+        story_id = post_story(user_id, f"{base}/{images[0]}", token)
+        if story_id:
+            item["story_id"] = story_id
+            QUEUE.write_text(json.dumps(posts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
