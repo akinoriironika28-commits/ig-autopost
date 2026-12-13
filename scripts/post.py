@@ -1,0 +1,88 @@
+"""キューの先頭にある「投稿予定日を過ぎた未投稿」の1件をInstagramに投稿する。
+
+必要な環境変数:
+  IG_ACCESS_TOKEN  Instagram Login で取得した長期アクセストークン
+  IG_USER_ID       Instagram のユーザーID（数字）
+  IMAGE_BASE_URL   画像を公開URLで配信するベース（例: https://raw.githubusercontent.com/<owner>/<repo>/main/images）
+任意:
+  DRY_RUN=1        投稿せず内容だけ表示
+  IG_API_BASE      APIのURL（既定: https://graph.instagram.com。バージョン指定なしでアプリの既定バージョンを使う）
+
+本人が確認した投稿だけを出すため、キューの各項目は "approved": true のものだけ投稿する。
+"""
+import datetime as dt
+import json
+import os
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+API = os.environ.get("IG_API_BASE", "https://graph.instagram.com").rstrip("/")
+ROOT = Path(__file__).resolve().parent.parent
+QUEUE = ROOT / "queue" / "posts.json"
+JST = dt.timezone(dt.timedelta(hours=9))
+
+
+def call(method, path, **params):
+    data = urllib.parse.urlencode(params).encode()
+    url = f"{API}/{path}"
+    if method == "GET":
+        req = urllib.request.Request(f"{url}?{data.decode()}")
+    else:
+        req = urllib.request.Request(url, data=data, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        sys.exit(f"API error {e.code}: {e.read().decode()}")
+
+
+def main():
+    token = os.environ["IG_ACCESS_TOKEN"]
+    user_id = os.environ["IG_USER_ID"]
+    base = os.environ["IMAGE_BASE_URL"].rstrip("/")
+    dry = os.environ.get("DRY_RUN") == "1"
+
+    posts = json.loads(QUEUE.read_text(encoding="utf-8"))
+    today = dt.datetime.now(JST).date().isoformat()
+    item = next((p for p in posts if p.get("approved") is True
+                 and not p.get("posted_at") and p["date"] <= today), None)
+    if not item:
+        print("投稿予定のものはありません")
+        return
+
+    images = item["images"]
+    caption = item["caption"]
+    print(f"投稿: {item['id']} ({len(images)}枚)")
+    if dry:
+        print(caption)
+        return
+
+    if len(images) == 1:
+        c = call("POST", f"{user_id}/media", image_url=f"{base}/{images[0]}",
+                 caption=caption, access_token=token)
+    else:  # カルーセル
+        children = [call("POST", f"{user_id}/media", image_url=f"{base}/{img}",
+                         is_carousel_item="true", access_token=token)["id"] for img in images]
+        c = call("POST", f"{user_id}/media", media_type="CAROUSEL",
+                 children=",".join(children), caption=caption, access_token=token)
+
+    for _ in range(30):  # 処理完了を待つ
+        st = call("GET", c["id"], fields="status_code", access_token=token)["status_code"]
+        if st == "FINISHED":
+            break
+        if st == "ERROR":
+            sys.exit("メディア処理でエラー")
+        time.sleep(5)
+
+    res = call("POST", f"{user_id}/media_publish", creation_id=c["id"], access_token=token)
+    item["posted_at"] = dt.datetime.now(JST).isoformat(timespec="minutes")
+    item["media_id"] = res["id"]
+    QUEUE.write_text(json.dumps(posts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("投稿完了:", res["id"])
+
+
+if __name__ == "__main__":
+    main()

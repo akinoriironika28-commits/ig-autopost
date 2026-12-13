@@ -1,0 +1,33 @@
+name: Instagram auto post
+
+on:
+  schedule:
+    # 月・水・金 19:07 JST（= 10:07 UTC）
+    - cron: "7 10 * * 1,3,5"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "1 にすると投稿せず内容だけ表示"
+        default: "0"
+
+permissions:
+  contents: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Post next item
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IMAGE_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/images
+          DRY_RUN: ${{ inputs.dry_run || '0' }}
+        run: python3 scripts/post.py
+      - name: Save posted state
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add queue/posts.json
+          git diff --cached --quiet || (git commit -m "Mark post as published" && git push)

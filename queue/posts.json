@@ -1,0 +1,56 @@
+[
+  {
+    "id": "001",
+    "date": "2026-12-21",
+    "images": [
+      "001.jpg"
+    ],
+    "caption": "見上げると、冬の夜がすこし明るい。\n\n#東京タワー #東京夜景 #冬の夜 #tokyonight",
+    "approved": true
+  },
+  {
+    "id": "002",
+    "date": "2026-12-23",
+    "images": [
+      "002.jpg"
+    ],
+    "caption": "冬の京都は、空気まで澄んでいる。\n\n#清水寺 #冬の京都 #京都 #kyoto",
+    "approved": true
+  },
+  {
+    "id": "003",
+    "date": "2026-12-25",
+    "images": [
+      "003.jpg"
+    ],
+    "caption": "夕方の数分だけ、ビルの先が色づく。\n\nNew York、冬の記憶。\n\n#旅の記憶 #ニューヨーク #クライスラービル #newyork",
+    "approved": true
+  },
+  {
+    "id": "004",
+    "date": "2026-12-28",
+    "images": [
+      "004.jpg"
+    ],
+    "caption": "今年も、よく歩いた。\n\n#東京駅 #丸の内 #東京夜景 #年の瀬",
+    "approved": true
+  },
+  {
+    "id": "005",
+    "date": "2026-12-30",
+    "images": [
+      "005.jpg"
+    ],
+    "caption": "雪の残る白糸の滝。水の音だけが響いていた。\n\n#白糸の滝 #軽井沢 #冬景色 #滝",
+    "approved": true
+  },
+  {
+    "id": "006",
+    "date": "2027-01-01",
+    "images": [
+      "006.jpg"
+    ],
+    "caption": "年のはじめに、旅先の夕焼けを。\n\nParis.\n\n#旅の記憶 #パリ #エッフェル塔 #paris",
+    "approved": true
+  }
+]

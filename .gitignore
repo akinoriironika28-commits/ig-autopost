@@ -1,0 +1,6 @@
+private/
+drafts/
+tools/
+brand-profile.md
+__pycache__/
+*.pyc
