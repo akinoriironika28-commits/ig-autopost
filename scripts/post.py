@@ -40,8 +40,8 @@ def call(method, path, **params):
 
 
 def main():
-    token = os.environ["IG_ACCESS_TOKEN"]
-    user_id = os.environ["IG_USER_ID"]
+    token = "".join(os.environ["IG_ACCESS_TOKEN"].split())  # 貼り付け時の改行・空白を除く
+    user_id = os.environ["IG_USER_ID"].strip()
     base = os.environ["IMAGE_BASE_URL"].rstrip("/")
     dry = os.environ.get("DRY_RUN") == "1"
 
