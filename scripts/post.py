@@ -45,6 +45,10 @@ def main():
     base = os.environ["IMAGE_BASE_URL"].rstrip("/")
     dry = os.environ.get("DRY_RUN") == "1"
 
+    if dry:
+        me = call("GET", user_id, fields="username", access_token=token)
+        print(f"接続OK: @{me.get('username')}")
+
     posts = json.loads(QUEUE.read_text(encoding="utf-8"))
     today = dt.datetime.now(JST).date().isoformat()
     item = next((p for p in posts if p.get("approved") is True
