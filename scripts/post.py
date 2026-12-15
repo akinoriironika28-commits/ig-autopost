@@ -61,11 +61,28 @@ def wait_ready(container_id, token, fatal=True):
     raise ApiError(f"container {container_id} not ready")
 
 
-def post_story(user_id, image_url, token):
-    """フィード投稿と同じ日に、1枚目の写真をストーリーズにも出す。失敗してもフィード投稿は取り消さない。"""
+def is_video(name):
+    return name.lower().endswith((".mp4", ".mov"))
+
+
+def video_child(user_id, video_url, token):
+    """カルーセル用の動画。処理に失敗したら None を返し、その動画は外して写真だけで投稿する。"""
     try:
-        c = call("POST", f"{user_id}/media", image_url=image_url, media_type="STORIES",
-                 access_token=token, fatal=False)
+        c = call("POST", f"{user_id}/media", media_type="VIDEO", video_url=video_url,
+                 is_carousel_item="true", access_token=token, fatal=False)
+        wait_ready(c["id"], token, fatal=False)
+        return c["id"]
+    except (ApiError, KeyError, urllib.error.URLError) as e:
+        print("動画を入れられなかったので外して投稿します:", video_url, e)
+        return None
+
+
+def post_story(user_id, image_url, token):
+    """フィード投稿と同じ日に、1枚目（写真か動画）をストーリーズにも出す。失敗してもフィード投稿は取り消さない。"""
+    try:
+        key = "video_url" if is_video(image_url) else "image_url"
+        c = call("POST", f"{user_id}/media", media_type="STORIES", access_token=token,
+                 fatal=False, **{key: image_url})
         wait_ready(c["id"], token, fatal=False)
         res = call("POST", f"{user_id}/media_publish", creation_id=c["id"],
                    access_token=token, fatal=False)
@@ -101,14 +118,25 @@ def main():
         print(caption)
         return
 
-    if len(images) == 1:
+    if len(images) == 1 and not is_video(images[0]):
         c = call("POST", f"{user_id}/media", image_url=f"{base}/{images[0]}",
                  caption=caption, access_token=token)
-    else:  # カルーセル
-        children = [call("POST", f"{user_id}/media", image_url=f"{base}/{img}",
-                         is_carousel_item="true", access_token=token)["id"] for img in images]
-        c = call("POST", f"{user_id}/media", media_type="CAROUSEL",
-                 children=",".join(children), caption=caption, access_token=token)
+    else:  # カルーセル（動画は .mp4 で入れる）
+        children = []
+        for img in images:
+            if is_video(img):
+                cid = video_child(user_id, f"{base}/{img}", token)
+                if cid:
+                    children.append(cid)
+            else:
+                children.append(call("POST", f"{user_id}/media", image_url=f"{base}/{img}",
+                                     is_carousel_item="true", access_token=token)["id"])
+        if len(children) == 1:  # 動画が使えず写真1枚だけ残った場合
+            c = call("POST", f"{user_id}/media", image_url=f"{base}/{images[0]}",
+                     caption=caption, access_token=token)
+        else:
+            c = call("POST", f"{user_id}/media", media_type="CAROUSEL",
+                     children=",".join(children), caption=caption, access_token=token)
 
     wait_ready(c["id"], token)
 
