@@ -16,19 +16,6 @@
     "story_id": "18108117071375027"
   },
   {
-    "id": "010",
-    "date": "2026-12-18",
-    "images": [
-      "010.jpg",
-      "010_4.jpg",
-      "010_2.jpg",
-      "010_3.jpg"
-    ],
-    "caption": "虹は出たけど、ほぼ曇りだった。\n\n#ナイアガラの滝 #niagarafalls #旅の記憶",
-    "approved": false,
-    "note": "manual post with music (test)"
-  },
-  {
     "id": "011",
     "date": "2026-12-16",
     "images": [
@@ -57,6 +44,48 @@
     "posted_at": "2026-12-16T15:01+09:00",
     "media_id": "18145556020622333",
     "story_id": "18033425843948986"
+  },
+  {
+    "id": "010",
+    "date": "2026-12-18",
+    "images": [
+      "010.jpg",
+      "010_4.jpg",
+      "010_2.jpg",
+      "010_3.jpg"
+    ],
+    "caption": "虹は出たけど、ほぼ曇りだった。\n\n#ナイアガラの滝 #niagarafalls #旅の記憶",
+    "approved": false,
+    "note": "manual post with music (test)"
+  },
+  {
+    "id": "037",
+    "date": "2026-12-21",
+    "images": [
+      "037.jpg",
+      "037_2.jpg",
+      "037_3.jpg"
+    ],
+    "caption": "展望台、ずっとフードかぶってた。先月、ニューヨーク。\n\n#ニューヨーク #nyc #summitonevanderbilt #旅行",
+    "approved": true,
+    "posted_at": null,
+    "media_id": null,
+    "story_id": null
+  },
+  {
+    "id": "036",
+    "date": "2026-12-23",
+    "images": [
+      "036.jpg",
+      "036_2.jpg",
+      "036_3.jpg",
+      "036_4.jpg"
+    ],
+    "caption": "天使の羽、恥ずかしくて下しか向けなかった。4年前のイブ、京都。\n\n#京都 #イルミネーション #クリスマスイブ #christmas",
+    "approved": true,
+    "posted_at": null,
+    "media_id": null,
+    "story_id": null
   },
   {
     "id": "012",
