@@ -61,6 +61,20 @@
     "story_id": null
   },
   {
+    "id": "037",
+    "date": "2026-12-17",
+    "images": [
+      "037.jpg",
+      "037_2.jpg",
+      "037_3.jpg"
+    ],
+    "caption": "展望台、ずっとフードかぶってた。先月、ニューヨーク。\n\n#ニューヨーク #nyc #summitonevanderbilt #旅行",
+    "approved": true,
+    "posted_at": null,
+    "media_id": null,
+    "story_id": null
+  },
+  {
     "id": "010",
     "date": "2026-12-18",
     "images": [
@@ -73,20 +87,6 @@
     "caption": "虹は出たけど、ほぼ曇りだった。\n\n#ナイアガラの滝 #niagarafalls #旅の記憶",
     "approved": false,
     "note": "manual post with music (test)"
-  },
-  {
-    "id": "037",
-    "date": "2026-12-21",
-    "images": [
-      "037.jpg",
-      "037_2.jpg",
-      "037_3.jpg"
-    ],
-    "caption": "展望台、ずっとフードかぶってた。先月、ニューヨーク。\n\n#ニューヨーク #nyc #summitonevanderbilt #旅行",
-    "approved": true,
-    "posted_at": null,
-    "media_id": null,
-    "story_id": null
   },
   {
     "id": "036",
