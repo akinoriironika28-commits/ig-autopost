@@ -46,6 +46,21 @@
     "story_id": "18033425843948986"
   },
   {
+    "id": "039",
+    "date": "2026-12-17",
+    "images": [
+      "039.jpg",
+      "039_2.jpg",
+      "039_3.jpg",
+      "039_4.jpg"
+    ],
+    "caption": "先週末、友達の結婚式。\n\n#東京 #結婚式 #週末",
+    "approved": true,
+    "posted_at": null,
+    "media_id": null,
+    "story_id": null
+  },
+  {
     "id": "010",
     "date": "2026-12-18",
     "images": [
@@ -241,20 +256,6 @@
     ],
     "caption": "ずっと曇ってたけど、紅葉はきれいだった。2年前の秋、ワシントン。\n\n#ワシントンDC #washingtondc #紅葉 #旅の記憶",
     "approved": true
-  },
-  {
-    "id": "038",
-    "date": "2027-01-25",
-    "images": [
-      "038.jpg",
-      "038_2.jpg",
-      "038_3.jpg"
-    ],
-    "caption": "夜の通路、誰もいなくてちょっと得した気分。\n\n#東京 #夜の散歩 #冬の夜",
-    "approved": true,
-    "posted_at": null,
-    "media_id": null,
-    "story_id": null
   },
   {
     "id": "019",
